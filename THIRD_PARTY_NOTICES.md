@@ -2,7 +2,7 @@
 
 ## ANTLR PL/SQL Lexer
 
-`PlSqlLexer.g4` and `src/plSqlLexerBase.ts` are derived from the ANTLR grammars-v4 PL/SQL grammar at commit [`e199816b3f1a7a49ea1ad84fb6b87c382ea36a33`](https://github.com/antlr/grammars-v4/tree/e199816b3f1a7a49ea1ad84fb6b87c382ea36a33/sql/plsql).
+`PlSqlLexer.g4` and `src/plSqlLexerBase.ts` are derived from the ANTLR grammars-v4 PL/SQL grammar at commit [`b96e04db9d54bb313e542cc3e6ee913900a21520`](https://github.com/antlr/grammars-v4/tree/b96e04db9d54bb313e542cc3e6ee913900a21520/sql/plsql).
 
 The upstream files are licensed under the Apache License 2.0. The grammar retains its original copyright and license header.
 
@@ -11,4 +11,4 @@ The upstream files are licensed under the Apache License 2.0. The grammar retain
 Local grammar adaptations:
 
 - Added the Antlr4ng import header required by generated TypeScript output.
-- Generalized alternative-quoted string delimiters to match Oracle's documented syntax; reported upstream as [antlr/grammars-v4#5029](https://github.com/antlr/grammars-v4/issues/5029).
+- Alternative-quoted string delimiters follow Oracle's documented syntax. The upstream defect was reported as [antlr/grammars-v4#5029](https://github.com/antlr/grammars-v4/issues/5029) and fixed upstream in [antlr/grammars-v4#5030](https://github.com/antlr/grammars-v4/pull/5030); the local predicate is retained because it also rejects non-ASCII whitespace as the opening delimiter.
