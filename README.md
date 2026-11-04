@@ -44,6 +44,7 @@ Options:
 - `-v, --verbose`: Add per-directory and per-file counts. The aggregate summary is always printed.
 - `--fail-on-warning`: Exit non-zero when parser warnings are emitted.
 - `--fail-on-undocumented`: Exit non-zero when a public declaration, field, attribute, parameter, or function return is undocumented.
+- `--check`: Validate documentation without generating HTML. Implies `--fail-on-undocumented`, also fails on parser warnings and empty input, and cannot be combined with `--out` or `--clean`.
 
 Default extensions:
 
@@ -149,6 +150,27 @@ create type mail_ids /** Collection of mail identifiers. */ as table of number;
 Documentation immediately before `CREATE` remains supported for compatibility, but it is outside Oracle's stored object source and is not the canonical placement.
 
 Descriptions and tag values support Markdown. Raw HTML is disabled and rendered output is sanitized. Resource links accept only absolute `http` and `https` URLs. Use `\@` when a multiline tag value needs a physical line beginning with a literal `@`.
+
+### Check Mode
+
+`--check` validates documentation in CI without writing output:
+
+```sh
+plsqldoc ./packages --check --recursive
+```
+
+A successful run prints `Documentation check passed.` and exits `0`. It exits `1` when any symbol, parameter, or return value is undocumented, when parser warnings are emitted, or when no API declarations are found.
+
+The following must have a non-empty description:
+
+- Packages.
+- Public package members: procedures, functions, records, fields, collections, ref cursors, subtypes, constants, variables, exceptions, and explicit cursors.
+- Standalone procedures, functions, object types, nested tables, and varrays.
+- Object attributes and object methods.
+
+Every routine and cursor parameter requires a non-empty `@param` tag. Every function requires a non-empty `@return` tag. Duplicate or unknown `@param` tags, duplicate `@return` tags, and `@return` on procedures also fail validation. Package constants may be exempted with `@plsqldoc-ignore-undocumented constant`.
+
+Package and type bodies remain ignored.
 
 ### Validation Directives
 

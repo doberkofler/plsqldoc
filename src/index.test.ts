@@ -141,6 +141,59 @@ END preferences;`,
 		await expect(fs.access(outputDir)).rejects.toThrow('ENOENT');
 	});
 
+	it('validates documentation without generating output in check mode', async () => {
+		const sourceDir: string = await fs.mkdtemp(path.join(os.tmpdir(), 'pldoc-cli-check-source-'));
+		await fs.writeFile(path.join(sourceDir, 'documented.pks'), '/** Package. */ CREATE PACKAGE documented_api IS END documented_api;', 'utf8');
+		const log = vi.mocked(console.log);
+
+		const exitCode: number = await runCli(['node', 'pldoc', sourceDir, '--check']);
+
+		expect(exitCode).toBe(0);
+		expect(log).toHaveBeenCalledWith('Documentation check passed.');
+		expect(log).toHaveBeenCalledWith(
+			'Summary: 1 file(s), 1 package(s), 0 package member(s), 0 standalone type(s), 0 standalone routine(s), 0 warning(s), 0 error(s).',
+		);
+		expect(log).toHaveBeenLastCalledWith('Documentation check passed.');
+		expect(log).not.toHaveBeenCalledWith(expect.stringContaining('Documentation successfully generated'));
+	});
+
+	it('fails check mode for undocumented declarations without rendering', async () => {
+		const sourceDir: string = await fs.mkdtemp(path.join(os.tmpdir(), 'pldoc-cli-check-undocumented-'));
+		await fs.writeFile(path.join(sourceDir, 'undocumented.pks'), 'CREATE PACKAGE undocumented_api IS END undocumented_api;', 'utf8');
+		const log = vi.mocked(console.log);
+		const warn = vi.mocked(console.warn);
+
+		const exitCode: number = await runCli(['node', 'pldoc', sourceDir, '--check']);
+
+		expect(exitCode).toBe(1);
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('Undocumented package undocumented_api.'));
+		expect(log).not.toHaveBeenCalledWith('Documentation check passed.');
+		expect(log).not.toHaveBeenCalledWith(expect.stringContaining('Documentation successfully generated'));
+	});
+
+	it('fails check mode for parser warnings and empty input', async () => {
+		const warningDir: string = await fs.mkdtemp(path.join(os.tmpdir(), 'pldoc-cli-check-warning-'));
+		const emptyDir: string = await fs.mkdtemp(path.join(os.tmpdir(), 'pldoc-cli-check-empty-'));
+		await fs.writeFile(path.join(warningDir, 'warning.pks'), '/** Package. */ ⌘ CREATE PACKAGE warning_api IS END warning_api;', 'utf8');
+		await fs.writeFile(path.join(emptyDir, 'empty.sql'), 'SELECT 1 FROM dual;', 'utf8');
+		const warn = vi.mocked(console.warn);
+
+		const warningExitCode: number = await runCli(['node', 'pldoc', warningDir, '--check']);
+		const emptyExitCode: number = await runCli(['node', 'pldoc', emptyDir, '--check']);
+
+		expect(warningExitCode).toBe(1);
+		expect(emptyExitCode).toBe(1);
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('token recognition error'));
+		expect(warn).toHaveBeenCalledWith('Warning: No valid PL/SQL API declarations found matching criteria.');
+	});
+
+	it('rejects output options in check mode', async () => {
+		const sourceDir: string = await fs.mkdtemp(path.join(os.tmpdir(), 'pldoc-cli-check-output-'));
+
+		await expect(runCli(['node', 'pldoc', sourceDir, '--check', '--out', sourceDir])).rejects.toThrow('The --check option cannot be combined with --out.');
+		await expect(runCli(['node', 'pldoc', sourceDir, '--check', '--clean'])).rejects.toThrow('The --check option cannot be combined with --clean.');
+	});
+
 	it('discovers default extensions while excluding SQL files and bodies by syntax', async () => {
 		const sourceDir: string = await fs.mkdtemp(path.join(os.tmpdir(), 'pldoc-cli-extensions-'));
 		const outputDir: string = path.join(sourceDir, 'docs');

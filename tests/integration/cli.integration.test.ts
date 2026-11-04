@@ -319,6 +319,37 @@ end preferences;`,
 		await expect(fs.readdir(outputDirectory)).resolves.toStrictEqual([]);
 	});
 
+	it('checks documentation through the compiled executable without generating output', async () => {
+		const sourceDirectory: string = await makeTemporaryDirectory('plsqldoc-integration-check-source-');
+		await writeSources(sourceDirectory, {
+			'documented.pks': '/** Package. */ create package documented_api is end documented_api;',
+		});
+
+		const success: ProcessResult = runBuiltCli([sourceDirectory, '--check']);
+
+		expect(success).toStrictEqual(expect.objectContaining({exitCode: 0, stderr: ''}));
+		expect(success.stdout).toContain('Documentation check passed.');
+
+		await writeSources(sourceDirectory, {
+			'undocumented.pks': 'create package undocumented_api is end undocumented_api;',
+		});
+		const failure: ProcessResult = runBuiltCli([sourceDirectory, '--check']);
+
+		expect(failure.exitCode).toBe(1);
+		expect(failure.stderr).toContain('Undocumented package undocumented_api.');
+		expect(failure.stdout).not.toContain('Documentation check passed.');
+		expect(failure.stdout).not.toContain('Documentation successfully generated');
+	});
+
+	it('rejects output options in check mode through the compiled executable', async () => {
+		const sourceDirectory: string = await makeTemporaryDirectory('plsqldoc-integration-check-options-source-');
+
+		const result: ProcessResult = runBuiltCli([sourceDirectory, '--check', '--out', sourceDirectory]);
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stderr).toContain('The --check option cannot be combined with --out.');
+	});
+
 	it('rejects duplicate output identities before cleaning existing output', async () => {
 		const sourceDirectory: string = await makeTemporaryDirectory('plsqldoc-integration-collision-source-');
 		const outputDirectory: string = await makeTemporaryDirectory('plsqldoc-integration-collision-output-');

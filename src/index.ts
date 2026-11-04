@@ -14,6 +14,7 @@ declare const PACKAGE_VERSION: string;
 const DEFAULT_EXTENSIONS = '.pks,.pkb,.pkg,.typ,.tyb,.tps,.tpb,.prc,.fnc';
 
 type CliOptions = {
+	readonly check?: boolean;
 	readonly clean?: boolean;
 	readonly exclude?: string[];
 	readonly extensions: string;
@@ -128,6 +129,44 @@ const logSummary = (project: ParsedProject, warningCount: number, errorCount: nu
 	);
 };
 
+const isOptionExplicitlyProvided = (source: string | undefined): boolean => source !== undefined && source !== 'default';
+
+const assertCheckOptionCompatibility = (options: CliOptions, program: Command): void => {
+	if (options.check !== true) {
+		return;
+	}
+	if (isOptionExplicitlyProvided(program.getOptionValueSource('out'))) {
+		throw new Error('The --check option cannot be combined with --out.');
+	}
+	if (isOptionExplicitlyProvided(program.getOptionValueSource('clean'))) {
+		throw new Error('The --check option cannot be combined with --clean.');
+	}
+};
+
+const runCheck = (project: ParsedProject): number => {
+	const undocumentedWarnings: readonly string[] = findUndocumentedDeclarations(project);
+	const displayedWarnings: readonly string[] = [...project.warnings, ...undocumentedWarnings];
+	for (const warning of displayedWarnings) {
+		console.warn(`Warning: ${warning}`);
+	}
+
+	const hasDeclarations: boolean = project.packages.length > 0 || project.types.length > 0 || project.routines.length > 0;
+	if (!hasDeclarations) {
+		console.warn('Warning: No valid PL/SQL API declarations found matching criteria.');
+	}
+
+	const failed: boolean = !hasDeclarations || project.warnings.length > 0 || undocumentedWarnings.length > 0;
+	const warningCount: number = displayedWarnings.length + (hasDeclarations ? 0 : 1);
+	logSummary(project, warningCount, failed ? 1 : 0);
+
+	if (failed) {
+		return 1;
+	}
+
+	console.log('Documentation check passed.');
+	return 0;
+};
+
 const normalizeArgv = (argv: readonly string[]): string[] => {
 	if (argv[2] === '--') {
 		return [argv[0], argv[1], ...argv.slice(3)];
@@ -160,8 +199,26 @@ export const runCli = async (argv: readonly string[]): Promise<number> => {
 		.option('-v, --verbose', 'Enable verbose logging')
 		.option('--fail-on-warning', 'Exit with failure if parse warnings are emitted')
 		.option('--fail-on-undocumented', 'Exit with failure if public declarations are undocumented')
+		.option('--check', 'Validate documentation without generating output; implies --fail-on-undocumented and fails on parse warnings')
+		.addHelpText(
+			'after',
+			[
+				'',
+				'--check validates that these public symbols have non-empty documentation:',
+				'  packages, package members, record fields, standalone types, object attributes,',
+				'  standalone routines, object methods, every routine and cursor parameter, and',
+				'  every function return value. Duplicate, unknown, or unexpected tags fail.',
+				'  Package constants can be exempted with @plsqldoc-ignore-undocumented constant.',
+				'  Package and type bodies are ignored.',
+			].join('\n'),
+		)
 		.action(async (directories: string[], options: CliOptions) => {
+			assertCheckOptionCompatibility(options, program);
 			const project: ParsedProject = await parseProject(directories, options);
+			if (options.check === true) {
+				exitCode = runCheck(project);
+				return;
+			}
 			const undocumentedWarnings: readonly string[] = options.failOnUndocumented === true ? findUndocumentedDeclarations(project) : [];
 			const displayedWarnings: readonly string[] = [...project.warnings, ...undocumentedWarnings];
 			if (displayedWarnings.length > 0) {
