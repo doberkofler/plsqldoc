@@ -1,3 +1,9 @@
+# [1.7.0](https://github.com/doberkofler/plsqldoc/compare/v1.6.0...v1.7.0) (2026-11-04)
+
+### Features
+
+* **cli:** add check mode for documentation validation ([ddcb989](https://github.com/doberkofler/plsqldoc/commit/ddcb989901b85e32312c8d303f27698b6d53d14d))
+
 # [1.6.0](https://github.com/doberkofler/plsqldoc/compare/v1.5.0...v1.6.0) (2026-10-03)
 
 ### Bug Fixes
