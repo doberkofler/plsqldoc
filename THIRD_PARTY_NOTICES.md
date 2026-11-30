@@ -2,7 +2,7 @@
 
 ## ANTLR PL/SQL Lexer
 
-`PlSqlLexer.g4` and `src/plSqlLexerBase.ts` are derived from the ANTLR grammars-v4 PL/SQL grammar at commit [`b96e04db9d54bb313e542cc3e6ee913900a21520`](https://github.com/antlr/grammars-v4/tree/b96e04db9d54bb313e542cc3e6ee913900a21520/sql/plsql).
+`PlSqlLexer.g4` and `src/plSqlLexerBase.ts` are derived from the ANTLR grammars-v4 PL/SQL grammar at commit [`f17fd2e22d6dc7abba8f25cb12df7e08a0dd0d15`](https://github.com/antlr/grammars-v4/tree/f17fd2e22d6dc7abba8f25cb12df7e08a0dd0d15/sql/plsql).
 
 The upstream files are licensed under the Apache License 2.0. The grammar retains its original copyright and license header.
 
