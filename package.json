@@ -31,7 +31,7 @@
 		"lint": "oxlint",
 		"format": "oxfmt --write",
 		"format:check": "oxfmt --check",
-		"ci": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run build && pnpm run test && pnpm run test:integration",
+		"verify": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run build && pnpm run test && pnpm run test:integration",
 		"test": "vitest run --coverage",
 		"test:integration": "vitest run --config vitest.integration.config.ts",
 		"release": "release-it",

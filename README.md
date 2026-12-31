@@ -122,7 +122,7 @@ pnpm build
 Run all checks with:
 
 ```sh
-pnpm run ci
+pnpm run verify
 ```
 
 ## Documentation Comments

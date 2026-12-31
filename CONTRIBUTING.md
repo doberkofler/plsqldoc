@@ -25,10 +25,10 @@ Use `pnpm` for all project commands.
 
 ```sh
 pnpm install
-pnpm run ci
+pnpm run verify
 ```
 
-Use `pnpm grammar:download` to update `PlSqlLexer.g4` and `src/plSqlLexerBase.ts` from upstream `master`. The updater records the resolved commit and applies checked local grammar adaptations. Run `pnpm grammar:generate` before `pnpm run ci`; do not edit files under `src/generated/` directly.
+Use `pnpm grammar:download` to update `PlSqlLexer.g4` and `src/plSqlLexerBase.ts` from upstream `master`. The updater records the resolved commit and applies checked local grammar adaptations. Run `pnpm grammar:generate` before `pnpm run verify`; do not edit files under `src/generated/` directly.
 
 Generated output directories such as `dist/`, `docs/`, and `coverage/` should be regenerated from source changes rather than edited manually. Use the CLI `--clean` option when you need to remove stale generated documentation before rendering.
 
@@ -46,7 +46,7 @@ When changing documentation comment behavior, preserve support for:
 
 Add or update colocated Vitest coverage in `src/*.test.ts` for scanner and parser behavior changes.
 
-Black-box CLI behavior belongs in `tests/integration/*.integration.test.ts`. These tests run against the built `dist/index.js` executable through `pnpm test:integration` and are included in `pnpm run ci`.
+Black-box CLI behavior belongs in `tests/integration/*.integration.test.ts`. These tests run against the built `dist/index.js` executable through `pnpm test:integration` and are included in `pnpm run verify`.
 
 ## Release Process
 
@@ -57,7 +57,7 @@ pnpm release -- patch   # or minor / major
 ```
 
 This will automatically:
-1. Run the CI suite (`pnpm run ci`).
+1. Run the CI suite (`pnpm run verify`).
 2. Bump the version in `package.json`.
 3. Update the `CHANGELOG.md` using `conventional-changelog` with the Angular preset.
 4. Commit, tag, and push the changes.

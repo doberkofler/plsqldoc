@@ -49,7 +49,7 @@ Use pnpm.
 - Build with Vite: `pnpm build`
 - Test with coverage: `pnpm test`
 - Run black-box CLI integration tests: `pnpm test:integration`
-- Full CI verification: `pnpm run ci`
+- Full verification: `pnpm run verify`
 - Watch build: `pnpm dev`
 - Demo run: `pnpm run integration-test`
 - Direct CLI demo after build: `node dist/index.js ./examples -o ./docs --verbose`
@@ -116,14 +116,14 @@ for compatibility with existing inputs.
 Before considering code changes complete, run:
 
 ```sh
-pnpm run ci
+pnpm run verify
 ```
 
 If lexer grammar changes were made, run:
 
 ```sh
 pnpm grammar:generate
-pnpm run ci
+pnpm run verify
 ```
 
 For CLI/demo behavior changes, also run:
