@@ -254,8 +254,8 @@ const assertUniqueOutputPaths = (targets: readonly OutputTarget[]): void => {
 /**
  * Generates static HTML documentation for a parsed PL/SQL project.
  *
- * @param project Parsed project documentation.
- * @param options Output options.
+ * @param project - Parsed project documentation.
+ * @param options - Output options.
  * @returns Promise resolved after every output file is written.
  */
 export const generateHtmlDocs = async (project: ProjectDoc, options: GeneratorOptions): Promise<void> => {

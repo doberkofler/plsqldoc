@@ -16,10 +16,13 @@ describe('PLSqlDocScanner', () => {
 		expect(doc.packages).toHaveLength(1);
 		expect(pkg.name).toBe('hr_api');
 		expect(pkg.doc?.description).toContain('Public HR package');
+
 		const routines = pkg.members.filter(isRoutineDoc);
+
 		expect(routines.map((routine) => routine.name)).toStrictEqual(['save_employee', 'employee_label']);
 
 		const [saveEmployee, label] = routines;
+
 		expect(saveEmployee.parameters).toStrictEqual([
 			expect.objectContaining({
 				doc: 'Existing employee id. Null creates a new employee.',
@@ -228,21 +231,29 @@ END complete_api;
 			'VARIABLE',
 			'PROCEDURE',
 		]);
+
 		const [record] = pkg.members;
+
 		expect(record).toStrictEqual(expect.objectContaining({kind: 'RECORD'}));
+
 		if (record.kind !== 'RECORD') {
 			throw new Error('Expected record member.');
 		}
+
 		expect(record.fields.map((field) => [field.name, field.type, field.doc?.description])).toStrictEqual([
 			['id', 'NUMBER(10,2)', 'Identifier.'],
 			['label', 'VARCHAR2(100)', 'Label text.'],
 			['created_at', 'TIMESTAMP WITH TIME ZONE', undefined],
 		]);
+
 		const routine = pkg.members.at(-1);
+
 		expect(routine).toStrictEqual(expect.objectContaining({kind: 'PROCEDURE'}));
+
 		if (routine?.kind !== 'PROCEDURE') {
 			throw new Error('Expected procedure member.');
 		}
+
 		expect(routine.parameters[0]?.type).toBe('TIMESTAMP WITH TIME ZONE');
 	});
 
@@ -336,10 +347,12 @@ CREATE OR REPLACE FORCE TYPE employee_type UNDER person_type (
 		const [type] = doc.types;
 
 		expect(type).toStrictEqual(expect.objectContaining({kind: 'OBJECT_TYPE', name: 'employee_type', supertype: 'person_type'}));
+
 		if (type.kind !== 'OBJECT_TYPE') {
 			throw new Error('Expected object type.');
 		}
 		const [attribute] = type.attributes;
+
 		expect(attribute).toStrictEqual(expect.objectContaining({name: 'salary'}));
 		expect(attribute.doc?.description).toBe('Salary.');
 		expect(type.methods.map((method) => method.name)).toStrictEqual(['employee_type', 'set_name', 'label', 'label', 'make', 'sort_key', 'compare']);

@@ -24,7 +24,7 @@ const cleanCommentLines = (commentText: string): string[] => {
 /**
  * Parses a PLDoc/Javadoc-style comment into description text and ordered tags.
  *
- * @param commentText Raw lexer comment text.
+ * @param commentText - Raw lexer comment text.
  * @returns Parsed documentation comment, or null for null input.
  */
 export const parseDocComment = (commentText: string | null): DocComment | null => {
@@ -74,7 +74,7 @@ export const parseDocComment = (commentText: string | null): DocComment | null =
 /**
  * Finds the first return tag value for a routine doc block.
  *
- * @param doc Routine documentation.
+ * @param doc - Routine documentation.
  * @returns Return documentation, or null when absent.
  */
 export const findReturnDoc = (doc: DocComment | null): string | null =>
@@ -83,8 +83,8 @@ export const findReturnDoc = (doc: DocComment | null): string | null =>
 /**
  * Finds documentation for a named routine parameter.
  *
- * @param doc Routine documentation.
- * @param parameterName Parameter name to find.
+ * @param doc - Routine documentation.
+ * @param parameterName - Parameter name to find.
  * @returns Parameter documentation, or null when absent.
  */
 export const findParamDoc = (doc: DocComment | null, parameterName: string): string | null => {

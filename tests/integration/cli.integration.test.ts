@@ -92,16 +92,19 @@ describe('built CLI', () => {
 		for (const declarationKind of ['RECORD', 'ASSOCIATIVE_ARRAY', 'REF_CURSOR', 'SUBTYPE', 'CONSTANT', 'EXCEPTION', 'CURSOR', 'VARIABLE', 'PROCEDURE']) {
 			expect(packageHtml).toContain(`>${declarationKind}<`);
 		}
+
 		expect(packageHtml).toContain('Demonstrates every supported package member category.');
 		expect(packageHtml).toContain('complete_api.run;');
 		expect(packageHtml).toContain('href="https://example.org/complete-api"');
 
 		const objectHtml: string = await fs.readFile(path.join(outputDirectory, 'type-employee_type.html'), 'utf8');
+
 		expect(objectHtml).toContain('Employee value with sortable labels.');
 		expect(objectHtml).toContain('<strong>Under:</strong> <code>person_type</code>');
 		expect(objectHtml.match(/id="function-label-[a-f0-9]+"/gu)).toHaveLength(2);
 
 		const indexHtml: string = await fs.readFile(path.join(outputDirectory, 'index.html'), 'utf8');
+
 		expect(indexHtml).toContain('employee_list');
 		expect(indexHtml).toContain('employee_array');
 		expect(indexHtml).toContain('rebuild_indexes');
@@ -123,7 +126,9 @@ describe('built CLI', () => {
 		expect(result.stdout).toContain(`Directory [${fixtureDirectory}]`);
 		expect(result.stdout).toContain('Documentation successfully generated');
 		expect(result.stdout).toContain('Summary:');
+
 		const outputFiles: string[] = await fs.readdir(outputDirectory);
+
 		expect(outputFiles).toContain('index.html');
 		expect(outputFiles.some((fileName: string): boolean => fileName.startsWith('package-') && fileName.endsWith('.html'))).toBe(true);
 	});
@@ -151,9 +156,13 @@ as object (
 		const result: ProcessResult = runBuiltCli([sourceDirectory, '--out', outputDirectory]);
 
 		expect(result.exitCode).toBe(0);
+
 		const files: string[] = await fs.readdir(outputDirectory);
+
 		expect(files).toStrictEqual(['index.html', 'type-secure_type.html']);
+
 		const typeHtml: string = await fs.readFile(path.join(outputDirectory, 'type-secure_type.html'), 'utf8');
+
 		expect(typeHtml).toContain("<strong>Safe</strong> documentation &lt;script&gt;alert('x')&lt;/script&gt;.");
 		expect(typeHtml).toContain('&lt;unsafe&gt;&amp;value');
 		expect(typeHtml).toContain('href="https://example.org/type"');
@@ -188,7 +197,9 @@ as object (
 		await expect(fs.readdir(outputDirectory)).resolves.toStrictEqual(
 			expect.arrayContaining(['index.html', 'package-pkg_api.html', 'package-pks_api.html', 'type-tps_type.html', 'type-typ_type.html']),
 		);
+
 		const indexHtml: string = await fs.readFile(path.join(outputDirectory, 'index.html'), 'utf8');
+
 		expect(indexHtml).toContain('prc_run');
 		expect(indexHtml).toContain('fnc_run');
 		expect(indexHtml).not.toContain('hidden_package');
@@ -248,6 +259,7 @@ create type missing_type as object (attribute_name number);`,
 		const failure: ProcessResult = runBuiltCli([sourceDirectory, '--out', outputDirectory, '--fail-on-undocumented', '--extensions', '.sql']);
 
 		expect(failure.exitCode).toBe(1);
+
 		for (const expectedMessage of [
 			'Undocumented package missing_docs.',
 			'Undocumented field field_name in row_type.',
@@ -258,6 +270,7 @@ create type missing_type as object (attribute_name number);`,
 		]) {
 			expect(failure.stderr).toContain(expectedMessage);
 		}
+
 		await expect(fs.readdir(outputDirectory)).resolves.toStrictEqual([]);
 
 		await fs.writeFile(

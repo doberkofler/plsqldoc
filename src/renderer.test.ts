@@ -83,6 +83,7 @@ CREATE TYPE object_type AS OBJECT (
 		const objectHtml = await fs.readFile(path.join(outputDir, 'type-object_type.html'), 'utf8');
 		const collectionHtml = await fs.readFile(path.join(outputDir, 'type-object_list.html'), 'utf8');
 		const anchorMatches: RegExpMatchArray[] = [...objectHtml.matchAll(/id="function-label-[a-f0-9]+"/gu)];
+
 		expect(indexHtml).toContain('sample warning');
 		expect(objectHtml).toContain('<strong>Object</strong> docs &lt;script&gt;alert(1)&lt;/script&gt;.');
 		expect(objectHtml).toContain('&lt;unsafe&gt;&amp;value');
@@ -104,6 +105,7 @@ CREATE TYPE object_type AS OBJECT (
 		await generateHtmlDocs({...sourceDoc, warnings: []}, {outputDir});
 
 		const packageHtml = await fs.readFile(path.join(outputDir, 'package-members_api.html'), 'utf8');
+
 		expect(packageHtml.indexOf('k_value')).toBeLessThan(packageHtml.indexOf('rows'));
 		expect(packageHtml.indexOf('rows')).toBeLessThan(packageHtml.indexOf('run'));
 		expect(packageHtml).toContain('Element type');

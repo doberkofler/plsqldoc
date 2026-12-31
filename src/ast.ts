@@ -180,7 +180,7 @@ export type ProjectDoc = {
 /**
  * Returns whether a package member is a routine declaration.
  *
- * @param member Package member to test.
+ * @param member - Package member to test.
  * @returns Whether the member is a procedure or function.
  */
 export const isRoutineDoc = (member: PackageMemberDoc): member is RoutineDoc => member.kind === 'PROCEDURE' || member.kind === 'FUNCTION';

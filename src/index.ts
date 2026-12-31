@@ -178,7 +178,7 @@ const normalizeArgv = (argv: readonly string[]): string[] => {
 /**
  * Runs the documentation CLI with an explicit argument vector.
  *
- * @param argv Node-style argument vector.
+ * @param argv - Node-style argument vector.
  * @returns Process exit code.
  */
 export const runCli = async (argv: readonly string[]): Promise<number> => {

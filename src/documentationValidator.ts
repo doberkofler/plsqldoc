@@ -126,7 +126,7 @@ const validateObjectType = (type: ObjectTypeDoc): string[] => {
 /**
  * Reports every public declaration surface lacking documentation.
  *
- * @param project Documentation project to validate.
+ * @param project - Documentation project to validate.
  * @returns Source-located missing-documentation warnings.
  */
 export const findUndocumentedDeclarations = (project: ProjectDoc): readonly string[] => {
